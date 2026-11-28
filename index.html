@@ -34,6 +34,10 @@
     outline: 3px solid var(--accent); outline-offset: 2px;
   }
   .list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+  .group .list { margin: 0; }
+  .gh { font-size: .85rem; margin: 30px 0 10px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; display: flex; justify-content: space-between; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  .gh span { color: var(--muted); font-weight: 400; }
+  .cat { margin: 0 0 4px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
   .card {
     display: block; padding: 14px 16px; background: var(--surface); color: inherit; text-decoration: none;
     border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 6px;
@@ -93,6 +97,8 @@
 
   Recipe format (same as your .txt files):
     - First line: the recipe title.
+    - Second line: Category: Dinner  (use Breakfast, Dinner, Soups & Chili, Salads & Sides,
+      Dessert, or any new category name you like; recipes with none go under "Other").
     - Any lines before the first heading: a short note, like "Makes one 9-inch pie".
     - A heading is a line in ALL CAPS (INGREDIENTS, INSTRUCTIONS, TIP, ...).
     - Ingredients start with "- ".  Steps start with "1. ", "2. ", ...
@@ -102,6 +108,7 @@
 
 <script type="text/plain" id="recipes">
 HONEY MUSTARD CHICKEN AND POTATOES
+Category: Dinner
 
 INGREDIENTS
 
@@ -139,6 +146,7 @@ INSTRUCTIONS
 -----
 
 COCONUT MAPLE PUMPKIN PIE
+Category: Dessert
 Makes one 9-inch pie
 
 INGREDIENTS
@@ -195,6 +203,7 @@ time to set and allows the flavors to develop.
 -----
 
 EASY GARBANZO BEAN SALAD
+Category: Salads & Sides
 By TBSP Kitchens (tablespoon.com)
 This super simple salad is a hit at BBQs and makes a nice addition to any lunch or dinner.
 Prep 15 min. Total 1 hr 15 min. Serves 4.
@@ -220,6 +229,7 @@ INSTRUCTIONS
 -----
 
 SPICY BLACK BEAN & CORN SALAD
+Category: Salads & Sides
 Serves 8 as a salad course or 4 as a main course.
 From James McNair’s SALADS, shared by Marlene.
 
@@ -259,6 +269,7 @@ INSTRUCTIONS
 -----
 
 INSTANT POT CHICKEN THIGHS WITH HONEY GARLIC SAUCE
+Category: Dinner
 Prep 25 minutes. Cook 5 minutes. Total 30 minutes.
 Yield 6 servings. Fat 9, Carbs 17, Protein 30.
 
@@ -296,6 +307,7 @@ INSTRUCTIONS
 -----
 
 INSTANT POT GROUND LAMB LENTIL CHILI
+Category: Soups & Chili
 Original recipe: hostessatheart.com/lamb-lentil-chili
 
 INGREDIENTS
@@ -328,6 +340,7 @@ INSTRUCTIONS
 -----
 
 COLLARD GREENS SOUP
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: large pot or Dutch oven with a tight-fitting lid.
 
@@ -360,6 +373,7 @@ This is the day which the Lord hath made: we will rejoice and be glad in it. Psa
 -----
 
 ROOTIN’ TOOTIN’ TORTELLINI
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: large pot or Dutch oven with a tight-fitting lid.
 
@@ -398,6 +412,7 @@ Trust in the Lord with all thine heart; and lean not unto thine own understandin
 -----
 
 CREAMY POTATO SOUP
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: large pot or Dutch oven.
 
@@ -435,6 +450,7 @@ INSTRUCTIONS
 -----
 
 CHUNKY STEAK & POTATO SOUP
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: Dutch oven or pot with a lid.
 
@@ -471,6 +487,7 @@ INSTRUCTIONS
 -----
 
 CHEESE BURGER SOUP
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: Dutch oven or large pot with a tight-fitting lid.
 
@@ -507,6 +524,7 @@ INSTRUCTIONS
 -----
 
 WHITE CHICKEN CHILI
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: large pot or Dutch oven.
 Makes a large helping that feeds a family of 5 for 2 nights.
@@ -543,6 +561,7 @@ Be of a good courage, and He shall strengthen your heart, all ye that hope in th
 -----
 
 BEAN WITH BACON SOUP
+Category: Soups & Chili
 From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
 Cookware: large pot or Dutch oven, and a 12-inch skillet.
 
@@ -585,6 +604,7 @@ Quick soak: Rinse and sort the beans the same way. Put them in a large pot with 
 -----
 
 NO-BAKE COOKIES
+Category: Dessert
 By The Allrecipes Community (allrecipes.com)
 Tasty no-bake cookies made with quick-cooking oats, peanut butter, and cocoa. Start timing when the mixture reaches a full rolling boil; this is the trick to successful cookies. If you boil too long the cookies will be dry and crumbly. If you don’t boil long enough the cookies won’t form properly.
 Prep 10 min. Cook 5 min. Additional 30 min. Total 45 min. Makes 3 dozen.
@@ -624,7 +644,7 @@ INSTRUCTIONS
       <p id="count" class="ui"></p>
       <input type="search" id="search" placeholder="Search by name or ingredient" aria-label="Search recipes">
     </header>
-    <ul class="list" id="list"></ul>
+    <div id="list"></div>
     <p class="empty" id="empty" hidden>No recipes match that search. Try a different word.</p>
   </div>
   <div id="recipeView" hidden>
@@ -654,6 +674,8 @@ INSTRUCTIONS
     var r = { title: lines.shift().trim(), sections: [{ head: null, items: [] }] };
     var sec = r.sections[0], last = null;
     lines.forEach(function (l) {
+      var cm = l.match(/^\s*category\s*:\s*(.+?)\s*$/i);
+      if (cm) { r.category = cm[1]; return; }
       if (!l.trim()) { last = null; return; }
       if (isHeading(l)) { sec = { head: l.trim(), items: [] }; r.sections.push(sec); last = null; return; }
       var item;
@@ -689,19 +711,43 @@ INSTRUCTIONS
     return n ? n + ' ingredients' : '';
   }
 
+  var ORDER = ['Breakfast', 'Dinner', 'Soups & Chili', 'Salads & Sides', 'Dessert'];
+  function groupOf(r) {
+    var c = (r.category || '').trim();
+    if (!c) return 'Other';
+    for (var i = 0; i < ORDER.length; i++) if (ORDER[i].toLowerCase() === c.toLowerCase()) return ORDER[i];
+    return c;
+  }
+  function rank(n) {
+    if (n === 'Other') return 999;
+    var i = ORDER.indexOf(n);
+    return i < 0 ? 500 : i;
+  }
+
   function renderList() {
     var q = search.value.trim().toLowerCase();
     listEl.innerHTML = '';
     var shown = recipes.filter(function (r) { return !q || r.searchText.indexOf(q) !== -1; });
-    shown.forEach(function (r) {
-      var li = el('li');
-      var a = el('a', 'card');
-      a.href = '#' + r.slug;
-      a.appendChild(el('h2', null, r.title.toLowerCase()));
-      var s = summary(r);
-      if (s) a.appendChild(el('span', 'ui', s));
-      li.appendChild(a);
-      listEl.appendChild(li);
+    var groups = {};
+    shown.forEach(function (r) { var g = groupOf(r); (groups[g] = groups[g] || []).push(r); });
+    Object.keys(groups).sort(function (a, b) { return (rank(a) - rank(b)) || a.localeCompare(b); }).forEach(function (name) {
+      var sec = el('section', 'group');
+      var h = el('h2', 'gh ui', name);
+      h.appendChild(el('span', null, String(groups[name].length)));
+      sec.appendChild(h);
+      var ul = el('ul', 'list');
+      groups[name].forEach(function (r) {
+        var li = el('li');
+        var a = el('a', 'card');
+        a.href = '#' + r.slug;
+        a.appendChild(el('h2', null, r.title.toLowerCase()));
+        var sm = summary(r);
+        if (sm) a.appendChild(el('span', 'ui', sm));
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      listEl.appendChild(sec);
     });
     document.getElementById('empty').hidden = shown.length > 0;
     document.getElementById('count').textContent = recipes.length + (recipes.length === 1 ? ' recipe' : ' recipes');
@@ -710,6 +756,7 @@ INSTRUCTIONS
   function renderRecipe(r) {
     var art = document.getElementById('article');
     art.innerHTML = '';
+    if (r.category) art.appendChild(el('p', 'cat ui', groupOf(r)));
     art.appendChild(el('h1', null, r.title.toLowerCase()));
     r.sections.forEach(function (s) {
       if (s.head) art.appendChild(el('h2', null, s.head.toLowerCase()));
