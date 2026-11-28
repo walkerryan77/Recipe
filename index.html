@@ -6,13 +6,13 @@
 <title>Ryan’s Recipe Book</title>
 <style>
   :root {
-    --bg: #f5f7f3; --surface: #ffffff; --ink: #1d2623; --muted: #5d6b66;
-    --line: #d9dfd9; --accent: #2c6a58; --accent-ink: #ffffff; --mark: #f0c46a;
+    --bg: #faf6f1; --surface: #ffffff; --ink: #2a211b; --muted: #6f6258;
+    --line: #e6dcd0; --accent: #b8500f; --accent-ink: #ffffff; --mark: #f0c46a;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #121816; --surface: #1a2220; --ink: #e8eeea; --muted: #9aa8a2;
-      --line: #2b3733; --accent: #6cc4a7; --accent-ink: #0d1411; --mark: #c79a3c;
+      --bg: #1a1512; --surface: #241d19; --ink: #f1e8df; --muted: #b0a193;
+      --line: #3a2f28; --accent: #e8863a; --accent-ink: #1a1512; --mark: #c79a3c;
     }
   }
   * { box-sizing: border-box; }
@@ -22,7 +22,7 @@
     margin: 0; background: var(--bg); color: var(--ink);
     font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif;
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
   h1, h2, h3, h4, .ui { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
   header h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.01em; }
   header p { margin: 0 0 20px; color: var(--muted); }
@@ -34,7 +34,10 @@
     outline: 3px solid var(--accent); outline-offset: 2px;
   }
   .list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
-  .group .list { margin: 0; }
+  .group .list { margin: 0; grid-template-columns: 1fr; }
+  @media (min-width: 560px) { .group .list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .group .list { grid-template-columns: repeat(3, 1fr); } }
+  #recipeView { max-width: 760px; margin: 0 auto; }
   .gh { font-size: .85rem; margin: 30px 0 10px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; display: flex; justify-content: space-between; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
   .gh span { color: var(--muted); font-weight: 400; }
   .cat { margin: 0 0 4px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
@@ -631,6 +634,95 @@ INSTRUCTIONS
 4. Drop the batter by teaspoonfuls onto waxed paper.
 
 5. Let cool until hardened.
+
+
+-----
+
+INSTANT POT CHICKEN TACO BOWLS
+Category: Dinner
+By Wondermom Wannabe
+Serves 6-8. About 590 calories per serving.
+
+INGREDIENTS
+
+- 4-5 uncooked boneless, skinless chicken breasts if large, cut in half
+- 1-2 packets taco seasoning (1 for mild flavor, 2 for more flavor)
+- 1 (15 oz) can black beans, drained and rinsed
+- 1 (12 oz) bag frozen corn
+- 1 (15.5 oz) jar salsa
+- 3 cups uncooked jasmine rice, rinsed
+- 3 cups water or chicken broth
+- Cheddar cheese
+- Optional: cilantro
+- Optional: sour cream
+
+INSTRUCTIONS
+
+1. Add one cup of liquid (water or broth) to the bottom of the pot.
+
+2. Place the chicken breasts in the bottom of the pressure cooker on top of the liquid. Sprinkle with taco seasoning. Top with beans and corn. Then pour salsa over everything.
+
+3. Add the rice, then the remaining liquid (water or broth).
+
+4. Cook on manual high pressure for 12 minutes, then use quick release to release the pressure.
+
+5. Once the pressure has been fully released, remove the lid carefully.
+
+6. Shred the chicken. Serve immediately, topped with cheddar cheese, cilantro, and sour cream as desired.
+
+NOTES
+
+Weight Watchers Freestyle = 7 points per serving with 8 servings, calculated with zero-point cheese and skipping the sour cream.
+
+
+-----
+
+BAKED SWEET POTATO AND BLACK BEAN TAQUITOS
+Category: Dinner
+Adapted from Naturally Ella (Erin Alderson). Source: foodliteracycenter.org/recipe/baked-sweet-potato-and-black-bean-taquitos
+Makes 10 taquitos (4 to 5 servings). Prep 20 min. Cook 10 min for the sweet potatoes, plus 25-30 min for the taquitos.
+
+INGREDIENTS
+
+Taquitos:
+- 1 medium sweet potato, cut into 1/4-inch cubes (about 2 cups)
+- 1/4 cup black beans, drained and rinsed if canned
+- 1 scallion (green onion), minced (about 2 tablespoons)
+- 2 tablespoons minced fresh cilantro
+- 1 tablespoon fresh lime juice
+- 1/2 teaspoon chipotle powder
+- 1/4 teaspoon salt
+- 10 corn tortillas
+- 1 tablespoon olive oil
+
+Yogurt dip:
+- 1/2 cup Greek yogurt
+- 2 tablespoons minced cilantro
+- 1 tablespoon lime juice
+
+INSTRUCTIONS
+
+1. Boil the sweet potato cubes in a pot of water until tender, about 10 minutes. Drain and put them in a bowl.
+
+2. Heat the oven to 425°F.
+
+3. Mash the sweet potatoes lightly with a fork or potato masher. Leave some small chunks.
+
+4. Stir in the black beans, scallion, cilantro, lime juice, chipotle powder, and salt until well combined.
+
+5. Wrap the stack of tortillas in a damp paper towel and microwave for 30-45 seconds, until warm and easy to roll.
+
+6. Spoon about 3 tablespoons of filling onto the half of each tortilla nearest you. Tuck the edge over the filling and roll up tightly. Set each taquito seam side down on a baking tray. Brush the tops with olive oil.
+
+7. Bake for 15 minutes, flip, and bake another 10-15 minutes until crispy on the outside.
+
+8. Stir together the yogurt, cilantro, and lime juice, and serve it on the side for dipping.
+
+NOTES
+
+Fresh tortillas from the refrigerated section of the grocery store tend to roll better, and thinner tortillas are better still.
+
+For a cheesy version, stir 1/2 cup shredded or crumbled cheese (such as cheddar or queso fresco) into the filling.
 
 
 <!-- ADD NEW RECIPES BELOW THIS LINE, each one starting with a ----- line -->
