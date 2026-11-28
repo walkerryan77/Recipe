@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ryan’s Recipe Book</title>
+<style>
+  :root {
+    --bg: #f5f7f3; --surface: #ffffff; --ink: #1d2623; --muted: #5d6b66;
+    --line: #d9dfd9; --accent: #2c6a58; --accent-ink: #ffffff; --mark: #f0c46a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121816; --surface: #1a2220; --ink: #e8eeea; --muted: #9aa8a2;
+      --line: #2b3733; --accent: #6cc4a7; --accent-ink: #0d1411; --mark: #c79a3c;
+    }
+  }
+  * { box-sizing: border-box; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { color-scheme: light dark; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1, h2, h3, h4, .ui { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  header h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0 0 20px; color: var(--muted); }
+  input[type=search] {
+    width: 100%; padding: 12px 14px; font: inherit; font-size: 1rem;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
+  }
+  input[type=search]:focus-visible, a:focus-visible, button:focus-visible, .card:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+  }
+  .list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+  .card {
+    display: block; padding: 14px 16px; background: var(--surface); color: inherit; text-decoration: none;
+    border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 6px;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h2 { font-size: 1.15rem; margin: 0; text-transform: capitalize; }
+  .card span { color: var(--muted); font-size: .9rem; }
+  .empty { color: var(--muted); margin-top: 24px; }
+  .back {
+    display: inline-block; margin-bottom: 18px; color: var(--accent); font-family: "Trebuchet MS", system-ui, sans-serif;
+    text-decoration: none; font-weight: 600;
+  }
+  .back:hover { text-decoration: underline; }
+  article h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 6px; text-transform: capitalize; letter-spacing: -0.01em; }
+  .meta { color: var(--muted); margin: 0 0 8px; font-style: italic; }
+  article h2 { font-size: 1.2rem; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); text-transform: capitalize; }
+  article h3 { font-size: 1rem; margin: 18px 0 6px; color: var(--accent); }
+  ul.ing { list-style: none; margin: 0; padding: 0; }
+  ul.ing li { margin: 0; }
+  ul.ing label { display: flex; gap: 10px; padding: 5px 0; cursor: pointer; }
+  ul.ing input { margin-top: 7px; accent-color: var(--accent); flex: none; }
+  ul.ing input:checked + span { text-decoration: line-through; color: var(--muted); }
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  ol.steps li {
+    counter-increment: s; position: relative; padding: 6px 0 6px 40px; cursor: pointer; margin-bottom: 4px;
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink); font: 700 .85rem/26px "Trebuchet MS", system-ui, sans-serif; text-align: center;
+  }
+  ol.steps li.done { color: var(--muted); }
+  ol.steps li.done::before { background: var(--line); color: var(--muted); }
+  p.note { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--mark); padding: 10px 14px; border-radius: 6px; }
+  .tools { margin-top: 36px; }
+  .tools button {
+    font: 600 .95rem "Trebuchet MS", system-ui, sans-serif; padding: 9px 16px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  [hidden] { display: none !important; }
+  @media print {
+    body { background: #fff; color: #000; font-size: 12pt; }
+    .back, .tools, header, input { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!--
+  ============================================================
+  HOW TO ADD A RECIPE
+  ============================================================
+  1. Scroll to the big block below (the one that starts with
+     <script type="text/plain" id="recipes">).
+  2. At the bottom of that block, add a line with  -----  on its own,
+     then paste your new recipe under it.
+  3. Save the file and refresh the page in your browser. Done.
+
+  Recipe format (same as your .txt files):
+    - First line: the recipe title.
+    - Any lines before the first heading: a short note, like "Makes one 9-inch pie".
+    - A heading is a line in ALL CAPS (INGREDIENTS, INSTRUCTIONS, TIP, ...).
+    - Ingredients start with "- ".  Steps start with "1. ", "2. ", ...
+    - A line ending in a colon ("Crust:") is a sub-heading.
+    - Any other line is plain text (good for tips).
+-->
+
+<script type="text/plain" id="recipes">
+HONEY MUSTARD CHICKEN AND POTATOES
+
+INGREDIENTS
+
+-   4 bone-in chicken thighs
+-   4–5 potatoes, cut into chunks
+-   1 small onion, sliced
+-   2 tablespoons Irish butter
+-   2 tablespoons whole-grain mustard
+-   2 tablespoons honey
+-   1 cup chicken broth
+-   1 tablespoon fresh thyme
+-   Salt and pepper
+-   Optional: a splash of Irish cider or Guinness for extra depth
+
+INSTRUCTIONS
+
+1.  Melt the butter in a Dutch oven over medium heat.
+
+2.  Sear the chicken thighs until golden. Remove and set aside.
+
+3.  Add the onion and cook until soft and pale.
+
+4.  Stir in the mustard and honey until glossy.
+
+5.  Add the potatoes, chicken broth, thyme, salt, and pepper.
+
+6.  Nestle the chicken back into the pot, skin-side up.
+
+7.  Cover and bake at 350°F for 45 minutes.
+
+8.  Uncover and bake for 15 more minutes to deepen the color.
+
+9.  Let rest for 5 minutes. The sauce will thicken into a golden glaze.
+
+-----
+
+COCONUT MAPLE PUMPKIN PIE
+Makes one 9-inch pie
+
+INGREDIENTS
+
+Pumpkin filling:
+- 1 can (15 oz) pumpkin puree (about 1 3/4 cups)
+- 3 large eggs
+- 3/4 cup packed brown sugar
+- 1/4 cup pure maple syrup
+- 1 tablespoon cornstarch
+- 1 tablespoon pumpkin pie spice
+- 1/2 teaspoon salt
+- 2 teaspoons vanilla extract
+- 1 can (13.5 oz) full-fat coconut milk
+
+Crust:
+- 1 prepared 9-inch pie crust, blind-baked
+
+Optional maple whipped cream:
+- 1 1/2 cups heavy whipping cream
+- 3-4 tablespoons maple syrup
+- 1 teaspoon vanilla extract
+- Toasted coconut flakes
+
+INSTRUCTIONS
+
+1. Preheat the oven to 375°F.
+
+2. In a large bowl, whisk together the pumpkin, eggs, brown sugar, maple syrup,
+   cornstarch, pumpkin pie spice, salt, and vanilla.
+
+3. Make sure the coconut milk is well mixed, then whisk it into the pumpkin
+   mixture until smooth and creamy.
+
+4. Pour the filling into the pre-baked pie crust.
+
+5. Bake for 55-60 minutes. The edges should be set, while the center should
+   still have a slight jiggle.
+
+6. Let the pie cool completely, then refrigerate for at least 4 hours before
+   slicing.
+
+OPTIONAL MAPLE WHIPPED CREAM
+
+1. Combine the heavy cream, maple syrup, and vanilla.
+2. Beat until soft peaks form.
+3. Serve on top of each slice and sprinkle with toasted coconut flakes.
+
+TIP
+
+Make the pie the day before serving. Refrigerating overnight gives the filling
+time to set and allows the flavors to develop.
+
+-----
+
+EASY GARBANZO BEAN SALAD
+By TBSP Kitchens (tablespoon.com)
+This super simple salad is a hit at BBQs and makes a nice addition to any lunch or dinner.
+Prep 15 min. Total 1 hr 15 min. Serves 4.
+
+INGREDIENTS
+
+- 3 lemons
+- 2 tablespoons olive oil
+- 1 tablespoon minced garlic
+- 1 cucumber, chopped small
+- 1/2 red onion, chopped small
+- 1 cup cherry tomatoes, halved
+- 1 can (19 oz) chick peas, drained and rinsed
+- Salt and pepper, to taste
+- 2 tablespoons chopped fresh parsley (or more, to taste)
+
+INSTRUCTIONS
+
+1. Squeeze the juice of three lemons into your serving bowl. Add olive oil and minced garlic.
+
+2. Add cucumber, red onion, cherry tomatoes and chick peas to bowl and stir to combine. Season with salt and pepper to taste.
+
+-----
+
+SPICY BLACK BEAN & CORN SALAD
+Serves 8 as a salad course or 4 as a main course.
+From James McNair’s SALADS, shared by Marlene.
+
+INGREDIENTS
+
+Dressing (smoked chili vinaigrette):
+- 1/3 C red wine vinegar, cider vinegar or freshly squeezed lime juice
+- 1/2 t salt
+- 1/2 t freshly ground black pepper
+- 2/3 C olive oil or vegetable oil
+- 2 canned chipotles in adobo sauce, minced
+   It works just as well to put them on a plate and mash with the back of a fork. Look out, these are HOT!
+- 1 T sauce from the chiles
+
+Salad:
+- 2 C (about 1 lb) black beans, rinsed
+- 1 T cumin seed
+- 1 T salt
+- 3 C cooked fresh corn kernels or thawed frozen corn kernels
+- 1/2 C minced red onion
+- 1/2 C minced green onion, including some green top
+- 1/2 C chopped fresh cilantro
+- 2 C chopped ripe tomato (preferably Roma) or halved cherry tomatoes
+
+INSTRUCTIONS
+
+1. Make the dressing: mix all of the dressing ingredients well and set aside.
+
+2. Cook the beans until still slightly firm. (I use a pressure cooker: cover the beans with about 2-3 inches of water and cook for about 25 minutes. Let the pressure drop before opening, then drain and rinse the beans in cold water.)
+
+3. In a large bowl combine the beans, corn, red and green onions, cilantro and dressing. Toss well.
+
+4. Add the tomato and toss gently. If you’re going to serve later, add the tomato just before serving.
+
+5. Serve at room temperature.
+
+-----
+
+INSTANT POT CHICKEN THIGHS WITH HONEY GARLIC SAUCE
+Prep 25 minutes. Cook 5 minutes. Total 30 minutes.
+Yield 6 servings. Fat 9, Carbs 17, Protein 30.
+
+INGREDIENTS
+
+- 2 lbs chicken thighs, skin-on
+- 1.5 tablespoons olive oil
+- 1 tablespoon minced garlic
+- 1/3 cup honey
+- 2 tablespoons soy sauce or tamari
+- 1 teaspoon chili garlic sauce
+- Optional: cornstarch slurry (1/2 tablespoon cornstarch and 1 tablespoon warm water)
+- Optional: 1 teaspoon sesame seeds
+
+INSTRUCTIONS
+
+1. Use a few pieces of paper towel to remove as much moisture as possible from the chicken thighs.
+
+2. Turn on the Instant Pot’s sauté feature. Add the olive oil, then sear both sides of each chicken thigh for 2-3 minutes to give them a nice brown.
+
+3. While the chicken is sautéing, mix together the minced garlic, honey, soy sauce, and chili garlic sauce.
+
+4. Once the thighs are browned, turn off the sauté function and pour on the honey garlic sauce. If your Instant Pot gets the burn notice easily, use your trivet for the chicken. We have never gotten the burn notice with this recipe, but the trivet is a safe option.
+
+5. Close the Instant Pot and turn the valve to seal. Select manual > high pressure and set the timer for 5 minutes. It takes around 10 minutes for the pressure to build before it starts counting down.
+
+6. When the timer goes off, quick release by opening the valve.
+
+7. Remove the lid and take out the chicken thighs.
+
+8. Serve right away with the sauce poured over the chicken, or thicken the sauce first: turn on the sauté feature (you need the heat), whisk the cornstarch and water together until dissolved, pour the slurry into the sauce, and whisk until it thickens.
+
+9. Pour the sauce over the chicken and serve with sesame seeds and your favorite grain and veggies.
+
+-----
+
+INSTANT POT GROUND LAMB LENTIL CHILI
+Original recipe: hostessatheart.com/lamb-lentil-chili
+
+INGREDIENTS
+
+- 2 lbs ground lamb
+- 28 oz crushed tomatoes
+- 46 oz tomato juice
+- 2 tbsp chili powder
+- 1 tbsp ground cumin
+- 1 1/2 cups dry green lentils, sorted and rinsed
+- 1 bell pepper, chopped
+- 1 onion, chopped
+- Jalapeno (named in the instructions; amount not given)
+- Optional garnish: cheese, jalapenos, cilantro
+
+INSTRUCTIONS
+
+1. Using the sauté function on the Instant Pot, brown the ground lamb with the onion and bell pepper.
+
+2. Select the off or cancel button.
+
+3. Add the crushed tomatoes, tomato juice, jalapeno, chili powder, cumin, and lentils to the browned lamb mixture.
+
+4. Place the lid on the Instant Pot and make sure the pressure release valve is set to sealing. Set the manual function to 15 minutes.
+
+5. Allow the pressure to release naturally for 10 minutes, then set the pressure release valve to venting.
+
+6. Garnish with cheese, jalapenos, and cilantro if you like.
+
+-----
+
+COLLARD GREENS SOUP
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: large pot or Dutch oven with a tight-fitting lid.
+
+INGREDIENTS
+
+- 3 T butter
+- 1 onion, chopped
+- 2-3 garlic cloves, chopped
+- 3 cans (15.8 oz) Great Northern beans
+- 1-2 bundles or packages collard greens, washed and de-stemmed (use frozen if you prefer)
+- 8-10 potatoes, cut into small pieces
+- Ham, cut into small pieces
+- 3+ C chicken broth
+- Salt and pepper to taste
+
+INSTRUCTIONS
+
+1. In a pot or Dutch oven, melt the butter on low/medium heat and add the onion and garlic. Sauté for about 5 minutes.
+
+2. Add the chicken broth, then the potatoes, white beans, and greens. Cover and simmer until the greens are beginning to wilt (about 15 minutes).
+
+3. Remove the lid, add the ham, salt and pepper. Cover and simmer 1 1/2 hours.
+
+4. Serve with garlic bread.
+
+FOOD FOR THE SOUL
+
+This is the day which the Lord hath made: we will rejoice and be glad in it. Psalm 118:24
+
+-----
+
+ROOTIN’ TOOTIN’ TORTELLINI
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: large pot or Dutch oven with a tight-fitting lid.
+
+INGREDIENTS
+
+- 1-2 lbs ground Italian sausage
+- 1 Vidalia onion, chopped
+- 4 cloves garlic, chopped
+- 1 pack Zesty Italian dressing and recipe mix
+- 1 tsp dried oregano
+- 1 bag (10 oz) fresh spinach
+- 2 cans (14.5 oz) fire roasted diced tomatoes, undrained
+- 2-4 C chicken broth (add more if more liquid is needed)
+- 1 bag (12 oz) three cheese tortellini
+- 1 cup heavy cream
+- Parmesan cheese for topping (shredded or grated)
+
+INSTRUCTIONS
+
+1. In a very large skillet, pot or Dutch oven (with a lid), brown the sausage.
+
+2. Once the sausage is nearly cooked, stir in the onion and garlic. Continue cooking about 3-5 minutes.
+
+3. Stir in the packet of dry Italian dressing mix. Add the oregano, spinach, undrained tomatoes, tortellini and 4 C chicken broth.
+
+4. Bring to a soft boil, reduce to a simmer, stir, then cover. Simmer on low/low-medium heat for 35 minutes, stirring every 10 minutes and adding more chicken broth if more liquid is needed.
+
+5. After 35 minutes, add 1 cup of heavy cream. Stir and simmer 5 minutes.
+
+6. Serve in bowls topped with Parmesan cheese.
+
+FOOD FOR THE SOUL
+
+Trust in the Lord with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge Him, and He shall direct thy paths. Proverbs 3:5-6
+
+-----
+
+CREAMY POTATO SOUP
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: large pot or Dutch oven.
+
+INGREDIENTS
+
+- 5 strips bacon
+- 8-10 potatoes, peeled, washed and cut into 1-inch cubes (Idaho potatoes work well, but use what you like)
+- 1/2 sweet onion, chopped
+- 3-4 garlic cloves, chopped
+- 1/2 cup all-purpose flour
+- 3 cups chicken broth
+- 2 cups heavy whipping cream
+- 1 tbsp Morton Nature’s Seasons (or your favorite all-purpose seasoning)
+- 4 oz cream cheese
+- Chopped ham
+- Salt and pepper to taste
+- Shredded cheddar cheese, for topping
+
+INSTRUCTIONS
+
+1. In a large pot or Dutch oven, fry the bacon until crispy enough to crumble. Remove the bacon and set aside. Do not remove the bacon drippings.
+
+2. Add the chopped onion to the hot drippings and sauté about 5 minutes. Add the garlic and sauté another 2-3 minutes.
+
+3. Turn the heat down to low, then slowly add the flour, stirring continuously. Once all the flour is in, set a timer for 2 minutes and keep cooking and stirring until it goes off.
+
+4. Slowly pour in the broth, stirring until smooth. Add the potatoes and seasoning. Bring to a hard simmer, turn the heat down to low and cover. Cook 1 hour or until the potatoes are tender, stirring occasionally.
+
+5. With the heat on low, add the cream cheese and ham. Cover and cook on low for 10 minutes.
+
+6. Remove from the heat, add the heavy cream, and stir to combine.
+
+7. Top with shredded cheddar cheese and bacon. Serve with saltine crackers.
+
+-----
+
+CHUNKY STEAK & POTATO SOUP
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: Dutch oven or pot with a lid.
+
+INGREDIENTS
+
+- 2 tbsp unsalted butter
+- 1-2 lb sirloin steak, cut into 1-inch chunks, or stew meat
+- 1 tbsp Morton Nature’s Seasons (or your favorite all-purpose seasoning)
+- 1 tsp smoked paprika
+- 1/4 tsp salt
+- 1 onion, chopped
+- 3 garlic cloves, chopped
+- 2 tbsp all-purpose flour
+- 4 cups beef broth
+- 6-8 Idaho potatoes, peeled and cut into 1-inch chunks
+- 4 large carrots, peeled and cut into 1-inch chunks
+- 2 tbsp A1 steak sauce
+- 2 tbsp Dijon mustard
+
+INSTRUCTIONS
+
+1. Preheat a pot or Dutch oven on medium heat. Add the butter and let it melt, then add the steak. Sprinkle the seasoning, smoked paprika and salt over the steak. Cook about 3 minutes, just long enough to get a nice sear.
+
+2. Add the onions, stir, and cook until fragrant and becoming translucent. Add the garlic, stir, and cook for 2 minutes.
+
+3. Sprinkle the flour evenly over the top, stir continuously and cook for 2 minutes. Keep stirring while adding the beef broth a little at a time until it is all in.
+
+4. Add the potatoes and carrots, then the A1 steak sauce and Dijon mustard. Stir to combine.
+
+5. Turn the heat up and bring to a soft boil. Reduce to a steady simmer and cover. Stir occasionally and cook for 1 hour or until the potatoes are tender.
+
+6. Serve over a warm slice of cornbread.
+
+-----
+
+CHEESE BURGER SOUP
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: Dutch oven or large pot with a tight-fitting lid.
+
+INGREDIENTS
+
+- 1 lb ground beef
+- 1 tbsp oregano
+- 1 tbsp Morton Nature’s Seasons (or your favorite all-purpose seasoning)
+- 1 onion, chopped
+- 3 tbsp butter
+- 3 large carrots, peeled and sliced
+- 3-4 garlic cloves, chopped
+- 3 tbsp all-purpose flour
+- 5 cups chicken broth
+- 8 oz dry pasta
+- 4 oz mild cheddar cheese, shredded
+- 4 oz Colby Jack cheese, shredded
+- 1 cup heavy whipping cream
+
+INSTRUCTIONS
+
+1. Preheat a large pot or Dutch oven on medium heat. Add the ground beef to brown, sprinkling the oregano and seasoning over it. Cook until done, then remove with a slotted spoon and set aside. Leave the remnants in the pot.
+
+2. To the remnants add the onion and butter. Cook until fragrant and beginning to turn translucent, then add the carrots. Stir and cook for about 10 minutes. Add the garlic, stir, and cook 2 minutes.
+
+3. Sprinkle the flour over the top, cook and stir continuously for 2 minutes. Slowly add the chicken broth while continuing to stir.
+
+4. Once all the broth is in, bring to a boil. Add the pasta, cover and boil for 10 minutes, stirring occasionally.
+
+5. Remove the lid, add the cooked ground beef, then remove from the heat. Add the mild cheddar and Colby Jack and stir well to combine. Add the heavy cream and stir together well.
+
+6. Serve hot with crackers or rolls.
+
+-----
+
+WHITE CHICKEN CHILI
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: large pot or Dutch oven.
+Makes a large helping that feeds a family of 5 for 2 nights.
+
+INGREDIENTS
+
+- 3-4 chicken breasts, cut into 1-inch pieces
+- 32 oz chicken broth
+- 2 tbsp ranch seasoning mix
+- 1 tbsp Morton Nature’s Seasons
+- 1 tsp onion powder
+- 4 cans (15 oz) Great Northern beans
+- 3 cans (10 oz) Ro-tel diced tomatoes and green chilies
+- 12 oz cream cheese
+
+INSTRUCTIONS
+
+1. In a large pot or Dutch oven, pour in the chicken broth and bring to a boil. Once boiling, add the cut-up chicken, ranch seasoning, Nature’s Seasons, and onion powder. Stir, bring to a hard simmer, then cook for 10 minutes.
+
+2. After 10 minutes, add the beans and Ro-tel. Simmer for 30 minutes, or until you’re almost ready to serve.
+
+3. Add the cream cheese and cook until it has melted and the soup is creamy (about 15 minutes).
+
+4. Serve with saltine crackers.
+
+TIP
+
+It’s one of those dishes that tastes even better the next day!
+
+FOOD FOR THE SOUL
+
+Be of a good courage, and He shall strengthen your heart, all ye that hope in the Lord. Psalm 31:24
+
+-----
+
+BEAN WITH BACON SOUP
+From Mae’s Let’s Eat Soup! (@mae_str8backtoherroots)
+Cookware: large pot or Dutch oven, and a 12-inch skillet.
+
+INGREDIENTS
+
+- 6 cups chicken broth
+- 1 lb dry Great Northern beans, soaked and ready to cook (soaking instructions below)
+- 1 tbsp Morton Nature’s Seasons
+- 1 lb smoked pork jowl, cut into 1-inch pieces (bacon can be used if you’d prefer)
+- 1 onion, chopped
+- 4 carrots, sliced thin
+- 2-4 garlic cloves, chopped
+- 2 tbsp tomato paste
+
+INSTRUCTIONS
+
+1. Be sure to soak your beans before you start (see below).
+
+2. Place the soaked, rinsed and drained beans into a Dutch oven or large pot. Add the chicken broth and Nature’s Seasons, cover and bring to a boil.
+
+3. Preheat the 12-inch skillet, then add the smoked pork jowl (or bacon) and fry until crispy. Remove the meat with a slotted spoon and set aside.
+
+4. Carefully remove all but about 2 tbsp of hot drippings from the skillet. Heat should be about medium. Add the onion and carrots and cook until the carrots are almost tender, then add the garlic and stir. Add the tomato paste, stir, and cook until well combined.
+
+5. Remove the lid from the beans and add everything from the skillet. Stir, cover and simmer until the beans are tender (usually about an hour).
+
+6. Ready to serve once the beans are tender.
+
+TIP
+
+For a thicker soup, remove about 1 cup right before serving, smash it up with a fork, then put it back into the pot.
+
+HOW TO SOAK DRY BEANS
+
+Overnight soak: Rinse the dry beans in a colander and sort through, removing any that are broken or look funny. Put them in a large bowl with a lid and cover with cool water by 2-3 inches. Put the lid on and soak for 8-12 hours. Drain and rinse in a colander. They are ready to cook!
+
+Quick soak: Rinse and sort the beans the same way. Put them in a large pot with 6 cups of water for every pound of dry beans. Heat to a rolling boil and boil for 2-3 minutes. Remove from the heat, cover and let soak for 1-4 hours. Drain and rinse in a colander. They are ready to cook!
+
+
+-----
+
+NO-BAKE COOKIES
+By The Allrecipes Community (allrecipes.com)
+Tasty no-bake cookies made with quick-cooking oats, peanut butter, and cocoa. Start timing when the mixture reaches a full rolling boil; this is the trick to successful cookies. If you boil too long the cookies will be dry and crumbly. If you don’t boil long enough the cookies won’t form properly.
+Prep 10 min. Cook 5 min. Additional 30 min. Total 45 min. Makes 3 dozen.
+
+INGREDIENTS
+
+- 1 3/4 cups white sugar
+- 1/2 cup butter
+- 1/2 cup milk
+- 1/4 cup unsweetened cocoa powder
+- 1/2 cup crunchy peanut butter
+- 3 cups quick-cooking oats
+- 1 teaspoon vanilla extract
+- Waxed paper
+
+INSTRUCTIONS
+
+1. Combine the sugar, butter, milk, and cocoa in a medium saucepan. Bring to a boil, stirring often. Boil for exactly 1 1/2 minutes.
+
+2. Remove from the heat and stir in the peanut butter.
+
+3. Add the oats and vanilla and stir until well combined.
+
+4. Drop the batter by teaspoonfuls onto waxed paper.
+
+5. Let cool until hardened.
+
+
+<!-- ADD NEW RECIPES BELOW THIS LINE, each one starting with a ----- line -->
+
+</script>
+
+<div class="wrap">
+  <div id="listView">
+    <header>
+      <h1>Ryan’s Recipe Book</h1>
+      <p id="count" class="ui"></p>
+      <input type="search" id="search" placeholder="Search by name or ingredient" aria-label="Search recipes">
+    </header>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty" hidden>No recipes match that search. Try a different word.</p>
+  </div>
+  <div id="recipeView" hidden>
+    <a class="back" href="#">&larr; All recipes</a>
+    <article id="article"></article>
+    <div class="tools"><button type="button" id="print">Print recipe</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var raw = document.getElementById('recipes').textContent;
+  var isBullet = /^\s*[-*•]\s+/;
+  var isStep = /^\s*\d+[.)]\s+/;
+
+  function isHeading(l) {
+    var t = l.trim();
+    return t.length > 0 && t.length < 70 && /[A-Z]/.test(t) && t === t.toUpperCase() && !isBullet.test(l) && !isStep.test(l);
+  }
+
+  function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+  function parse(block) {
+    var lines = block.replace(/<!--[\s\S]*?-->/g, '').split('\n');
+    while (lines.length && !lines[0].trim()) lines.shift();
+    if (!lines.length) return null;
+    var r = { title: lines.shift().trim(), sections: [{ head: null, items: [] }] };
+    var sec = r.sections[0], last = null;
+    lines.forEach(function (l) {
+      if (!l.trim()) { last = null; return; }
+      if (isHeading(l)) { sec = { head: l.trim(), items: [] }; r.sections.push(sec); last = null; return; }
+      var item;
+      if (isBullet.test(l)) item = { type: 'bullet', text: l.replace(isBullet, '').trim() };
+      else if (isStep.test(l)) item = { type: 'step', text: l.replace(isStep, '').trim() };
+      else if (/^\s+\S/.test(l) && last && last.type !== 'sub') { last.text += ' ' + l.trim(); return; }
+      else if (/:\s*$/.test(l.trim()) && l.trim().length < 60) item = { type: 'sub', text: l.trim().replace(/:$/, '') };
+      else item = { type: 'text', text: l.trim() };
+      sec.items.push(item); last = item;
+    });
+    r.slug = slugify(r.title);
+    r.searchText = (r.title + ' ' + r.sections.map(function (s) {
+      return s.items.map(function (i) { return i.text; }).join(' ');
+    }).join(' ')).toLowerCase();
+    return r;
+  }
+
+  var recipes = raw.split(/^\s*(?:-{3,}|={3,})\s*$/m).map(parse).filter(Boolean);
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  var listEl = document.getElementById('list');
+  var search = document.getElementById('search');
+
+  function summary(r) {
+    var n = 0;
+    r.sections.forEach(function (s) { if (/INGREDIENT/.test(s.head || '')) s.items.forEach(function (i) { if (i.type === 'bullet') n++; }); });
+    return n ? n + ' ingredients' : '';
+  }
+
+  function renderList() {
+    var q = search.value.trim().toLowerCase();
+    listEl.innerHTML = '';
+    var shown = recipes.filter(function (r) { return !q || r.searchText.indexOf(q) !== -1; });
+    shown.forEach(function (r) {
+      var li = el('li');
+      var a = el('a', 'card');
+      a.href = '#' + r.slug;
+      a.appendChild(el('h2', null, r.title.toLowerCase()));
+      var s = summary(r);
+      if (s) a.appendChild(el('span', 'ui', s));
+      li.appendChild(a);
+      listEl.appendChild(li);
+    });
+    document.getElementById('empty').hidden = shown.length > 0;
+    document.getElementById('count').textContent = recipes.length + (recipes.length === 1 ? ' recipe' : ' recipes');
+  }
+
+  function renderRecipe(r) {
+    var art = document.getElementById('article');
+    art.innerHTML = '';
+    art.appendChild(el('h1', null, r.title.toLowerCase()));
+    r.sections.forEach(function (s) {
+      if (s.head) art.appendChild(el('h2', null, s.head.toLowerCase()));
+      var list = null;
+      s.items.forEach(function (i) {
+        if (i.type === 'sub') { list = null; art.appendChild(el('h3', null, i.text)); return; }
+        if (i.type === 'bullet') {
+          if (!list || list.tagName !== 'UL') { list = el('ul', 'ing'); art.appendChild(list); }
+          var li = el('li'), lab = el('label'), cb = el('input');
+          cb.type = 'checkbox';
+          lab.appendChild(cb); lab.appendChild(el('span', null, i.text));
+          li.appendChild(lab); list.appendChild(li);
+        } else if (i.type === 'step') {
+          if (!list || list.tagName !== 'OL') { list = el('ol', 'steps'); art.appendChild(list); }
+          var st = el('li', null, i.text);
+          st.tabIndex = 0;
+          st.addEventListener('click', function () { st.classList.toggle('done'); });
+          st.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); st.classList.toggle('done'); } });
+          list.appendChild(st);
+        } else {
+          list = null;
+          art.appendChild(el('p', s.head ? 'note' : 'meta', i.text));
+        }
+      });
+    });
+  }
+
+  function route() {
+    var slug = decodeURIComponent(location.hash.replace(/^#/, ''));
+    var r = recipes.filter(function (x) { return x.slug === slug; })[0];
+    document.getElementById('listView').hidden = !!r;
+    document.getElementById('recipeView').hidden = !r;
+    if (r) { renderRecipe(r); document.title = r.title.toLowerCase().replace(/\b\w/g, function (c) { return c.toUpperCase(); }); window.scrollTo(0, 0); }
+    else { document.title = 'Ryan’s Recipe Book'; }
+  }
+
+  search.addEventListener('input', renderList);
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  window.addEventListener('hashchange', route);
+  renderList();
+  route();
+})();
+</script>
+</body>
+</html>
